@@ -1,0 +1,108 @@
+# Sun/Oracle Type 7 USB keyboard (Russian) on Linux and Windows
+
+Keyboard: Sun/Oracle Type 7, Oracle PN 320-1358-04, labelled "Универсальная клавиатура" (Russian legends).
+USB ID `0430:00a2` (`lsusb`: "Fujitsu Component Limited Type 7 Keyboard", kernel name: "Sun USB Keyboard").
+
+Goal: make the keyboard behave like a real Sun keyboard (not a Mac-like layout), with every key typing what its legend says, plus working extra keys and a Belarusian layout that uses the same key positions as the Russian Sun layout.
+
+Status: **Linux (Arch, Cinnamon, X11) is done and verified by hand. Windows is prepared but NOT tested.**
+
+## What was wrong
+The hardware is detected correctly. The problem was the X11/XKB configuration: model `pc105` and layout `ru+mac`, so the legends did not match what was typed. Two more problems were found along the way:
+
+1. The option `solaris:sun_compat` (it was already set) rewrites the left-hand keys to legacy Solaris codes: Copy/Paste/Cut become `F16`/`F18`/`F20`, and the top-row `F11`/`F12` become `SunF36`/`SunF37`. Applications understand none of that. **Do not use it.**
+2. In xkeyboard-config the Sun Russian layout (`sun_vndr/ru`) puts a Latin `ë` (`ediaeresis`) on the key right of `Ю` instead of Cyrillic `ё`.
+
+## Final Linux setup
+| Item | Value |
+|---|---|
+| XKB model | `sun_type7_usb` |
+| Layouts | `us,ru,sunby` (variant empty; `ru` resolves to the native `sun_vndr/ru`) |
+| Options | `grp:menu_toggle` only (no `solaris:sun_compat`) |
+| Language switch | the right-most key (legend "Lat/Рус", the Compose key, keycode 135), cycles us → ru → by |
+| Extra keys | `keyd` config for the left-hand block |
+
+System-wide setting (writes `/etc/X11/xorg.conf.d/00-keyboard.conf`):
+```bash
+sudo localectl set-x11-keymap us,ru,sunby sun_type7_usb ",," grp:menu_toggle
+```
+Cinnamon does not store the keyboard model itself; the model must come from the Xorg config (`localectl`).
+
+## Files
+| File | Purpose |
+|---|---|
+| `sun-type7-keyboard.sh` | `status`, `live` (this session only, no sudo), `apply`, `revert`. Run with `bash`. |
+| `fix-sun-ru-io.sh` | root: replaces `ediaeresis` by `Cyrillic_io` in `sun_vndr/ru`; installs a pacman hook so xkeyboard-config updates do not undo it |
+| `sunby` | the Belarusian Sun layout (XKB symbols) |
+| `install-sunby.sh` | root: installs `sunby` into `/usr/share/X11/xkb/symbols/` and enables `us,ru,sunby` |
+| `register-sunby.sh` | root: registers `sunby` in `rules/base.xml` and `rules/evdev.xml` (+ pacman hook). Required: without it Cinnamon silently drops the layout from the switcher. |
+| `sun7-keyd.conf` | `keyd` config for the left-hand keys (Sun device only) |
+| `README_RU.md`, `README_WINDOWS_RU.md` | Russian docs |
+| `windows/` | `SunT7RU.klc` (MSKLC source), `make_klc.py` (generator from XKB), `sun-type7.ahk` |
+
+**Important:** `root` cannot read the rclone FUSE mount (`~/Rclone/...`). Copy any script you run with `sudo` to a local disk first (e.g. `~/Claude/`) and run it from there: `sudo bash ~/Claude/install-sunby.sh`.
+
+## Belarusian layout (`sunby`)
+Same key positions as the Russian Sun layout, three substitutions (same as the standard XKB `by` layout, except the last):
+
+| Russian key | Belarusian |
+|---|---|
+| `Щ` | `Ў` / `ў` |
+| `И` | `І` / `і` |
+| `Ъ` | nothing (`VoidSymbol`); AltGr still gives `]` `}` |
+
+`Ё` stays on the key right of `Ю`. The layout name appears as "Belarusian (Sun Type 6/7)" (`sunby`).
+
+## Left-hand keys
+`Copy`, `Paste`, `Cut` produce `XF86Copy`/`XF86Paste`/`XF86Cut` and work in applications as they are (tested in GTK text fields and in an Electron app). The rest are mapped with **keyd** (kernel-level, also works on Wayland), only for the device `0430:00a2`:
+
+| Key | Action |
+|---|---|
+| Undo | Ctrl+Z |
+| Again | Ctrl+Shift+Z |
+| Find | Ctrl+F |
+| Open | Ctrl+O |
+| Stop | Esc |
+| Help | F1 |
+| Props | Alt+Enter |
+| Front | Ctrl+Alt+Down (Cinnamon "Scale": show all windows, like Exposé on macOS) |
+
+```bash
+sudo pacman -S keyd
+sudo cp ~/Claude/sun7-keyd.conf /etc/keyd/default.conf
+sudo systemctl enable --now keyd
+```
+Emergency exit from keyd: press Backspace + Escape + Enter together. After editing the config: `sudo keyd reload`.
+Note: in a terminal, Undo sends Ctrl+Z and suspends the foreground program.
+The top-right block (mute, volume down/up, moon) works without any extra configuration.
+
+## Install on a new Linux machine (Arch + X11)
+```bash
+git clone https://github.com/rtazet/sun-type7-keyboard-linux ~/Claude/sun-type7   # local disk copy (root cannot read FUSE mounts)
+sudo bash ~/Claude/sun-type7/fix-sun-ru-io.sh
+sudo bash ~/Claude/sun-type7/install-sunby.sh
+sudo bash ~/Claude/sun-type7/register-sunby.sh
+sudo pacman -S keyd && sudo cp ~/Claude/sun-type7/sun7-keyd.conf /etc/keyd/default.conf && sudo systemctl enable --now keyd
+bash ~/Claude/sun-type7/sun-type7-keyboard.sh live
+```
+Log out and back in, then check `setxkbmap -query` (expect `model: sun_type7_usb`, `layout: us,ru,sunby`, `options: grp:menu_toggle`).
+Cinnamon's input sources must contain `('xkb','us'), ('xkb','ru'), ('xkb','sunby')`
+(`gsettings set org.cinnamon.desktop.input-sources sources "[('xkb', 'us'), ('xkb', 'ru'), ('xkb', 'sunby')]"`).
+
+Undo of the system changes: `sudo localectl set-x11-keymap us,ru pc105 "" grp:alt_shift_toggle`,
+`sudo bash fix-sun-ru-io.sh undo`, `sudo bash register-sunby.sh undo`, `sudo bash install-sunby.sh remove`, `sudo systemctl disable --now keyd`.
+
+## Windows 11 (prepared, not tested)
+Windows sees a generic HID keyboard; there is no "Sun model", so a custom layout is needed.
+`windows/SunT7RU.klc` is the source for Microsoft Keyboard Layout Creator (generated from the XKB Sun layout, with Cyrillic `ё`). Build with MSKLC (needs .NET 3.5), run the generated `setup.exe` (admin rights), add "Russian (Sun Type 7)" under Settings → Time & language. `windows/sun-type7.ahk` (AutoHotkey v2) maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space; the Sun left-hand keys have commented templates (their Windows scan codes are not known yet).
+Plan: test the Russian layout in a VM first, then generate a Belarusian one (`SunT7BY.klc`) with the same three substitutions. Details: `README_WINDOWS_RU.md`.
+Unverified: MSKLC 1.4 on Windows 11, `.klc` validity, whether a VM needs USB passthrough (probably not for testing a layout; passthrough detaches the keyboard from the host).
+
+## Wayland (future, not tested)
+The model `sun_type7_usb` matters because XKB rules use it to pick the native `sun_vndr/ru` layout; if a Wayland compositor ignores the model, `ru` becomes the plain Russian layout and legends no longer match. Re-check `Ё Ъ Э / ? \ |` after moving.
+Found by search only: sway has `xkb_model`; KDE ignores the model in settings (bug 500836); GNOME merge request adds `xkb-model` (status unknown); Cinnamon Wayland is experimental. Fallback: own layout in `~/.config/xkb/symbols/`. `keyd` works on Wayland.
+Sources: Arch Wiki "Sway", KDE bug 500836, KWin commit eb69e87, GNOME shell MR 2583, libxkbcommon `doc/user-configuration.md`.
+
+## Verified by hand (2026-12-09)
+us/ru/by layouts, `ё`, `ў`, `і`, empty `Ъ`, `ъ э / ? \ |`, Copy/Paste/Cut, left-hand keys via keyd, Front, volume keys.
+Not verified: the pacman hooks (they fire on the next xkeyboard-config update; check that `grep AB10 /usr/share/X11/xkb/symbols/sun_vndr/ru` still shows `Cyrillic_io`), everything on Windows and Wayland.
