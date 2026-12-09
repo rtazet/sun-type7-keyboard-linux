@@ -37,6 +37,7 @@ Cinnamon does not store the keyboard model itself; the model must come from the 
 | `install-sunby.sh` | root: installs `sunby` into `/usr/share/X11/xkb/symbols/` and enables `us,ru,sunby` |
 | `register-sunby.sh` | root: registers `sunby` in `rules/base.xml` and `rules/evdev.xml` (+ pacman hook). Required: without it Cinnamon silently drops the layout from the switcher. |
 | `sun7-keyd.conf` | `keyd` config for the left-hand keys (Sun device only) |
+| `README_WINDOWS.md` | Windows notes (English) |
 | `README_RU.md`, `README_WINDOWS_RU.md` | Russian docs |
 | `windows/` | `SunT7RU.klc` (MSKLC source), `make_klc.py` (generator from XKB), `sun-type7.ahk` |
 
@@ -95,7 +96,7 @@ Undo of the system changes: `sudo localectl set-x11-keymap us,ru pc105 "" grp:al
 ## Windows 11 (prepared, not tested)
 Windows sees a generic HID keyboard; there is no "Sun model", so a custom layout is needed.
 `windows/SunT7RU.klc` is the source for Microsoft Keyboard Layout Creator (generated from the XKB Sun layout, with Cyrillic `ё`). Build with MSKLC (needs .NET 3.5), run the generated `setup.exe` (admin rights), add "Russian (Sun Type 7)" under Settings → Time & language. `windows/sun-type7.ahk` (AutoHotkey v2) maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space; the Sun left-hand keys have commented templates (their Windows scan codes are not known yet).
-Plan: test the Russian layout in a VM first, then generate a Belarusian one (`SunT7BY.klc`) with the same three substitutions. Details: `README_WINDOWS_RU.md`.
+Plan: test the Russian layout in a VM first, then generate a Belarusian one (`SunT7BY.klc`) with the same three substitutions. Details: `README_WINDOWS.md`.
 Unverified: MSKLC 1.4 on Windows 11, `.klc` validity, whether a VM needs USB passthrough (probably not for testing a layout; passthrough detaches the keyboard from the host).
 
 ## Wayland (future, not tested)

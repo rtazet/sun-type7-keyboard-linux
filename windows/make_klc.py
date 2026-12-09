@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Генерирует SunT7RU.klc (исходник раскладки для Microsoft Keyboard Layout Creator)
-из XKB-раскладки Sun Type 6/7 (sun_vndr/ru) на Linux.
-Запуск:  python3 -I make_klc.py [выходной.klc]
-Нужны: setxkbmap, xkbcomp, /usr/include/X11/keysymdef.h
-Отличие от XKB: клавиша справа от Ю даёт кириллическое ё/Ё (в xkeyboard-config там ошибочно латинская ë).
+"""Generates SunT7RU.klc (source of a Microsoft Keyboard Layout Creator layout)
+from the XKB Sun Type 6/7 Russian layout (sun_vndr/ru) on Linux.
+Run:  python3 -I make_klc.py [output.klc]
+Requires: setxkbmap, xkbcomp, /usr/include/X11/keysymdef.h
+Difference from XKB: the key right of Yu gives Cyrillic yo (xkeyboard-config wrongly ships a Latin e-diaeresis there).
 """
 import re, subprocess, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "SunT7RU.klc"
 
-# keysym -> Unicode из keysymdef.h
+# keysym -> Unicode from keysymdef.h
 uni = {}
 for line in open("/usr/include/X11/keysymdef.h", encoding="utf-8"):
     m = re.match(r"#define XK_(\w+)\s+0x[0-9a-fA-F]+\s+/\*\s*U\+([0-9A-F]{4,6})", line)
@@ -26,10 +26,10 @@ for m in re.finditer(r"key <(\w+)>\s*\{(.*?)\};", xkb, re.S):
     if s:
         keys[m.group(1)] = [x.strip() for x in s.group(1).split(",")]
 
-# Исправление: ё/Ё на AB10
+# Fix: Cyrillic yo on AB10
 keys["AB10"][0:2] = ["Cyrillic_io", "Cyrillic_IO"]
 
-# XKB-имя -> (скан-код Windows, VK)
+# XKB name -> (Windows scan code, VK)
 rows = ["TLDE:29:OEM_3", "AE01:02:1", "AE02:03:2", "AE03:04:3", "AE04:05:4", "AE05:06:5",
         "AE06:07:6", "AE07:08:7", "AE08:09:8", "AE09:0a:9", "AE10:0b:0",
         "AE11:0c:OEM_MINUS", "AE12:0d:OEM_PLUS",
@@ -52,7 +52,7 @@ def cp(sym):
         return None
     if sym in uni:
         return uni[sym]
-    raise SystemExit(f"нет Unicode для keysym {sym}")
+    raise SystemExit(f"no Unicode value for keysym {sym}")
 
 def col(c):
     return "-1" if c is None else f"{c:04x}"
@@ -153,6 +153,6 @@ LANGUAGENAMES
 
 ENDKBD
 """
-with open(OUT, "w", encoding="utf-16", newline="\r\n") as f:   # MSKLC требует UTF-16 с BOM
+with open(OUT, "w", encoding="utf-16", newline="\r\n") as f:   # MSKLC requires UTF-16 with BOM
     f.write(text)
-print("записано", OUT, len(lines), "клавиш")
+print("written", OUT, len(lines), "keys")

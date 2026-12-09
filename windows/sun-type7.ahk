@@ -1,15 +1,15 @@
-; AutoHotkey v2 — доп. настройки для Sun Type 7 в Windows 11.
-; Не проверялось на реальной Windows. Запускать после установки раскладки SunT7RU.
+; AutoHotkey v2 - extra settings for the Sun Type 7 keyboard on Windows 11.
+; NOT tested on real Windows. Run it after installing the SunT7RU layout.
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Compose (подпись Lat/Рус, HID «Application») -> переключить раскладку (как Win+Пробел)
+; Compose (legend "Lat/Rus", HID "Application") -> switch the input language (same as Win+Space)
 AppsKey::Send "#{Space}"
 
-; Сунвские клавиши Help/Stop/Again/Props/Undo/Front/Copy/Open/Paste/Find/Cut:
-; Windows сам их, скорее всего, не обрабатывает. Узнать их коды: запустить скрипт,
-; нажать клавишу, открыть меню значка AHK -> Open -> View -> Key history (Ctrl+K).
-; Затем раскомментировать и подставить найденный scan code (SCxxx), например:
+; The Sun left-hand keys Help/Stop/Again/Props/Undo/Front/Copy/Open/Paste/Find/Cut:
+; Windows most likely does not handle them itself. To find their codes: run this script,
+; press a key, open the AHK tray icon menu -> Open -> View -> Key history (Ctrl+K).
+; Then uncomment a line and put the scan code you found (SCxxx), for example:
 ; SC0xx::^c   ; Copy
 ; SC0xx::^v   ; Paste
 ; SC0xx::^x   ; Cut
