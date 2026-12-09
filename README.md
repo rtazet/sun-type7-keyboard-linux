@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="logo" width="160"></p>
+
 # Sun/Oracle Type 7 USB keyboard (Russian) on Linux and Windows
 
 Keyboard: Sun/Oracle Type 7, Oracle PN 320-1358-04, labelled "Универсальная клавиатура" (Russian legends).
