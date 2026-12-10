@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""Generates SunT7RU.klc (source of a Microsoft Keyboard Layout Creator layout)
-from the XKB Sun Type 6/7 Russian layout (sun_vndr/ru) on Linux.
-Run:  python3 -I make_klc.py [output.klc]
+"""Generates SunT7RU.klc / SunT7BY.klc (source of a Microsoft Keyboard Layout Creator layout)
+from the XKB Sun Type 6/7 Russian layout (sun_vndr/ru) or the Belarusian one (sunby) on Linux.
+Run:  python3 -I make_klc.py [ru|by] [output.klc]
 Requires: setxkbmap, xkbcomp, /usr/include/X11/keysymdef.h
+ - "by" needs the sunby XKB layout installed (see install-sunby.sh in the repo root).
 Difference from XKB: the key right of Yu gives Cyrillic yo (xkeyboard-config wrongly ships a Latin e-diaeresis there).
 """
 import re, subprocess, sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "SunT7RU.klc"
+args = sys.argv[1:]
+VARIANT = "ru"
+if args and args[0] in ("ru", "by"):
+    VARIANT = args.pop(0)
+OUT = args[0] if args else ("SunT7RU.klc" if VARIANT == "ru" else "SunT7BY.klc")
+XKB_LAYOUT = "ru" if VARIANT == "ru" else "sunby"
+if VARIANT == "ru":
+    KBD, TITLE, LOCALE, LCID, LANGID, LANGNAME = "SunT7RU", "Russian (Sun Type 7)", "ru-RU", "00000419", "0419", "Russian (Russia)"
+else:
+    KBD, TITLE, LOCALE, LCID, LANGID, LANGNAME = "SunT7BY", "Belarusian (Sun Type 7)", "be-BY", "00000423", "0423", "Belarusian (Belarus)"
 
 # keysym -> Unicode from keysymdef.h
 uni = {}
@@ -18,7 +28,7 @@ for line in open("/usr/include/X11/keysymdef.h", encoding="utf-8"):
 uni.update({"space": 0x20})
 
 xkb = subprocess.run(
-    "setxkbmap -model sun_type7_usb -layout ru -print | xkbcomp -w0 -xkb - -",
+    f"setxkbmap -model sun_type7_usb -layout {XKB_LAYOUT} -print | xkbcomp -w0 -xkb - -",
     shell=True, capture_output=True, text=True, check=True).stdout
 keys = {}
 for m in re.finditer(r"key <(\w+)>\s*\{(.*?)\};", xkb, re.S):
@@ -48,7 +58,7 @@ CTRL = {"Q": 0x11, "W": 0x17, "E": 0x05, "R": 0x12, "T": 0x14, "Y": 0x19, "U": 0
         "N": 0x0E, "M": 0x0D, "OEM_4": 0x1B, "OEM_6": 0x1D, "OEM_5": 0x1C, "OEM_102": 0x1C}
 
 def cp(sym):
-    if sym == "NoSymbol":
+    if sym in ("NoSymbol", "VoidSymbol"):
         return None
     if sym in uni:
         return uni[sym]
@@ -58,7 +68,7 @@ def col(c):
     return "-1" if c is None else f"{c:04x}"
 
 def is_letter(c):
-    return c is not None and (0x0410 <= c <= 0x044F or c in (0x0401, 0x0451))
+    return c is not None and 0x0400 <= c <= 0x045F
 
 lines = []
 for r in rows:
@@ -113,15 +123,15 @@ keyname = """01	Esc
 57	F11
 58	F12
 """
-text = f"""KBD	SunT7RU	"Russian (Sun Type 7)"
+text = f"""KBD	{KBD}	"{TITLE}"
 
 COPYRIGHT	"MIT License"
 
 COMPANY	"Home"
 
-LOCALENAME	"ru-RU"
+LOCALENAME	"{LOCALE}"
 
-LOCALEID	"00000419"
+LOCALEID	"{LCID}"
 
 VERSION	1.0
 
@@ -145,11 +155,11 @@ KEYNAME
 {keyname}
 DESCRIPTIONS
 
-0419	Russian (Sun Type 7)
+{LANGID}	{TITLE}
 
 LANGUAGENAMES
 
-0419	Russian (Russia)
+{LANGID}	{LANGNAME}
 
 ENDKBD
 """

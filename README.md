@@ -7,7 +7,7 @@ USB ID `0430:00a2` (`lsusb`: "Fujitsu Component Limited Type 7 Keyboard", kernel
 
 Goal: make the keyboard behave like a real Sun keyboard (not a Mac-like layout), with every key typing what its legend says, plus working extra keys and a Belarusian layout that uses the same key positions as the Russian Sun layout.
 
-Status: **Linux (Arch, Cinnamon, X11) is done and verified by hand. Windows is prepared but NOT tested.**
+Status: **Linux (Arch, Cinnamon, X11) is done and verified by hand. Windows 11: the Russian and Belarusian layouts are built and tested in a VM; the Sun left-hand keys (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut) are NOT implemented on Windows yet.**
 
 ## What was wrong
 The hardware is detected correctly. The problem was the X11/XKB configuration: model `pc105` and layout `ru+mac`, so the legends did not match what was typed. Two more problems were found along the way:
@@ -41,7 +41,7 @@ Cinnamon does not store the keyboard model itself; the model must come from the 
 | `sun7-keyd.conf` | `keyd` config for the left-hand keys (Sun device only) |
 | `README_WINDOWS.md` | Windows notes (English) |
 | `README_RU.md`, `README_WINDOWS_RU.md` | Russian docs |
-| `windows/` | `SunT7RU.klc` (MSKLC source), `make_klc.py` (generator from XKB), `sun-type7.ahk` |
+| `windows/` | `SunT7RU.klc`, `SunT7BY.klc` (MSKLC sources), `make_klc.py` (generator from XKB), `sun-type7.ahk` |
 
 **Important:** `root` cannot read the rclone FUSE mount (`~/Rclone/...`). Copy any script you run with `sudo` to a local disk first (e.g. `~/Claude/`) and run it from there: `sudo bash ~/Claude/install-sunby.sh`.
 
@@ -95,11 +95,14 @@ Cinnamon's input sources must contain `('xkb','us'), ('xkb','ru'), ('xkb','sunby
 Undo of the system changes: `sudo localectl set-x11-keymap us,ru pc105 "" grp:alt_shift_toggle`,
 `sudo bash fix-sun-ru-io.sh undo`, `sudo bash register-sunby.sh undo`, `sudo bash install-sunby.sh remove`, `sudo systemctl disable --now keyd`.
 
-## Windows 11 (prepared, not tested)
+## Windows 11 (layouts tested in a VM; left-hand keys not implemented)
 Windows sees a generic HID keyboard; there is no "Sun model", so a custom layout is needed.
-`windows/SunT7RU.klc` is the source for Microsoft Keyboard Layout Creator (generated from the XKB Sun layout, with Cyrillic `ё`). Build with MSKLC (needs .NET 3.5), run the generated `setup.exe` (admin rights), add "Russian (Sun Type 7)" under Settings → Time & language. `windows/sun-type7.ahk` (AutoHotkey v2) maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space; the Sun left-hand keys have commented templates (their Windows scan codes are not known yet).
-Plan: test the Russian layout in a VM first, then generate a Belarusian one (`SunT7BY.klc`) with the same three substitutions. Details: `README_WINDOWS.md`.
-Unverified: MSKLC 1.4 on Windows 11, `.klc` validity, whether a VM needs USB passthrough (probably not for testing a layout; passthrough detaches the keyboard from the host).
+`windows/SunT7RU.klc` and `windows/SunT7BY.klc` are sources for Microsoft Keyboard Layout Creator (generated from the XKB Sun layouts by `make_klc.py`, with Cyrillic `ё`; the Belarusian one has `ў`, `і` and an empty `Ъ` key). MSKLC (old, needs .NET 3.5) is used only on one machine to build the package; the resulting `setup.exe` / `.msi` is installed by an administrator, and MSKLC is not needed there. Then add "Russian (Sun Type 7)" or "Belarusian (Sun Type 7)" under Settings → Time & language.
+
+Tested in a Windows 11 VM (VirtualBox): both layouts install and type correctly (`ё`, `ъ э ж х`, `/ ? \ |`, `ў`, `і`), `Ctrl+C/V/Z` work.
+
+**Not implemented on Windows yet: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). A layout cannot turn a key into a shortcut; the codes these keys send on Windows are not checked yet. `windows/sun-type7.ahk` (AutoHotkey v2) has commented templates and maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space (untested).
+Also not tested: AltGr layer, real corporate PCs (WDAC/AppLocker, signing of the layout DLL). A solution that needs no administrator rights is still being worked on. Details: `README_WINDOWS.md`.
 
 ## Wayland (future, not tested)
 The model `sun_type7_usb` matters because XKB rules use it to pick the native `sun_vndr/ru` layout; if a Wayland compositor ignores the model, `ru` becomes the plain Russian layout and legends no longer match. Re-check `Ё Ъ Э / ? \ |` after moving.
@@ -108,4 +111,4 @@ Sources: Arch Wiki "Sway", KDE bug 500836, KWin commit eb69e87, GNOME shell MR 2
 
 ## Verified by hand (2026-12-09)
 us/ru/by layouts, `ё`, `ў`, `і`, empty `Ъ`, `ъ э / ? \ |`, Copy/Paste/Cut, left-hand keys via keyd, Front, volume keys.
-Not verified: the pacman hooks (they fire on the next xkeyboard-config update; check that `grep AB10 /usr/share/X11/xkb/symbols/sun_vndr/ru` still shows `Cyrillic_io`), everything on Windows and Wayland.
+Not verified: the pacman hooks (they fire on the next xkeyboard-config update; check that `grep AB10 /usr/share/X11/xkb/symbols/sun_vndr/ru` still shows `Cyrillic_io`), Wayland, and on Windows the left-hand keys, AltGr, the Compose switch and corporate machines (see above).
