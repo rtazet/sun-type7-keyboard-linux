@@ -2,9 +2,22 @@
 
 ## Status (2026-12-10)
 - **Done and tested in a Windows 11 VM (VirtualBox):** the Russian layout `SunT7RU` and the Belarusian layout `SunT7BY`, built with MSKLC from the `.klc` files in `windows/`. Letters, `ё`, `ъ э ж х`, `/ ? \ |`, Belarusian `ў і`, the empty `Ъ` key, and `Ctrl+C / Ctrl+V / Ctrl+Z` work. The keyboard was used as the host's keyboard (not USB passthrough).
-- **NOT implemented yet: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). On Linux they are handled by `keyd`; on Windows nobody has checked yet what codes the keys send. A layout (`.klc`) cannot turn a key into a shortcut such as `Undo -> Ctrl+Z`, so this needs a separate mechanism (registry `Scancode Map`, or a key-hook script).
+- **NOT covered by these layouts: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). On Linux they are handled by `keyd`. A layout (`.klc`) cannot turn a key into a shortcut such as `Undo -> Ctrl+Z`, and these keys need a separate mechanism that, as far as we know, requires administrator rights (see "Corporate / locked-down machines" below).
 - **Not tested:** AltGr (right Alt) layer, the Compose key as a language switch (`sun-type7.ahk`), real corporate machines (WDAC/AppLocker policies, signing of the layout DLL).
-- A solution that needs no administrator rights is still being worked on. Installing a keyboard layout needs admin rights; this document describes the approach where an admin installs a ready-made package.
+- **There is no known solution that works without administrator rights.** Installing a keyboard layout needs admin rights, and so does the only known way to handle the left-hand keys. This document describes the approach where an admin installs a ready-made package.
+
+## Corporate / locked-down machines (what is and is not possible)
+Short version: **on a machine where you have no administrator rights and cannot get anything installed, the Sun layout and the left-hand keys cannot be made to work with software alone** - as far as we know. This is not a formal proof; it is what we found and what the tools' authors say.
+
+Why:
+- **Layouts:** a Windows keyboard layout is a system-wide DLL registered under `HKLM`; installing it needs admin rights. There is no per-user installation.
+- **Left-hand keys:** the keyboard sends the standard HID usage codes `0x74` Open, `0x75` Help, `0x76` Props, `0x77` Front, `0x78` Stop, `0x79` Again, `0x7A` Undo, `0x7B` Cut, `0x7C` Copy, `0x7D` Paste, `0x7E` Find (confirmed by a USB capture in the GeekHack thread, Reply #31). The Windows keyboard driver ignores them and does not pass them to applications (stated by the author of `usbrawmap`; we have not yet confirmed it ourselves). If so, nothing that works on Windows key events (registry `Scancode Map`, AutoHotkey, PowerShell hooks) can see these keys.
+- **The only known working method** is [`usbrawmap`](https://github.com/zdimension/usbrawmap) (MIT): it reads the raw USB traffic through the [USBPcap](https://desowin.org/usbpcap/) kernel driver and injects the shortcut. Both need administrator rights, and the program has to run elevated. Smart App Control / reputation-based protection on Windows 11 can block `usbrawmap` (unsigned, rarely downloaded).
+
+What you can do, by situation:
+1. **You are the administrator of your PC.** Install the layout package (below), then USBPcap and `usbrawmap` with a mapping for codes 116-126 (decimal) as in the `usbrawmap` README. Run it at logon through Task Scheduler "with highest privileges", hidden. If you move the keyboard to another USB port, the USBPcap hub number (`driver = N` in `usbrawmap.toml`) may change and has to be updated.
+2. **You have an administrator who can install things.** Give them this repository: the layout package is built from readable `.klc` sources, and `usbrawmap` is about 750 lines of Rust (MIT) that can be reviewed and built from source. Things they should know after reading the code: it is a console program; it selects the USB hub by number, not by VID/PID; it reads every 8-byte keyboard report on that hub; its `program` mapping starts the given executable with the elevated rights of the process, so the program and its config file must live in a folder that normal users cannot write to. A hardened build (no console window, no `program` action, detection of the hub number) would be possible but does not exist yet.
+3. **No administrator at all.** We know of no software way. The only idea (not tested, from memory): a small USB-to-USB hardware converter on a microcontroller (for example an RP2040 running an open-source HID remapper firmware) that rewrites the codes before Windows sees them. That is extra hardware and would remap only the left-hand keys, not install the layout.
 
 ## What to know
 - Windows sees the keyboard as a generic USB HID keyboard. No driver is needed, and there is no "Sun model" as in XKB.

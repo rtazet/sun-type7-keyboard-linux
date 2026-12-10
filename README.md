@@ -7,7 +7,7 @@ USB ID `0430:00a2` (`lsusb`: "Fujitsu Component Limited Type 7 Keyboard", kernel
 
 Goal: make the keyboard behave like a real Sun keyboard (not a Mac-like layout), with every key typing what its legend says, plus working extra keys and a Belarusian layout that uses the same key positions as the Russian Sun layout.
 
-Status: **Linux (Arch, Cinnamon, X11) is done and verified by hand. Windows 11: the Russian and Belarusian layouts are built and tested in a VM; the Sun left-hand keys (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut) are NOT implemented on Windows yet.**
+Status: **Linux (Arch, Cinnamon, X11) is done and verified by hand. Windows 11: the Russian and Belarusian layouts are built and tested in a VM; the Sun left-hand keys (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut) are NOT covered on Windows; see below.**
 
 ## What was wrong
 The hardware is detected correctly. The problem was the X11/XKB configuration: model `pc105` and layout `ru+mac`, so the legends did not match what was typed. Two more problems were found along the way:
@@ -103,8 +103,10 @@ Prebuilt (unsigned, admin rights needed to install): [Releases → windows-layou
 
 Tested in a Windows 11 VM (VirtualBox): both layouts install and type correctly (`ё`, `ъ э ж х`, `/ ? \ |`, `ў`, `і`), `Ctrl+C/V/Z` work.
 
-**Not implemented on Windows yet: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). A layout cannot turn a key into a shortcut; the codes these keys send on Windows are not checked yet. `windows/sun-type7.ahk` (AutoHotkey v2) has commented templates and maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space (untested).
-Also not tested: AltGr layer, real corporate PCs (WDAC/AppLocker, signing of the layout DLL). A solution that needs no administrator rights is still being worked on. Details: `README_WINDOWS.md`.
+**Not covered on Windows: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). A layout cannot turn a key into a shortcut. The keyboard sends the standard HID codes `0x74`-`0x7E`, but the Windows keyboard driver ignores them; the only known working method is USBPcap + [`usbrawmap`](https://github.com/zdimension/usbrawmap), and both need administrator rights. `windows/sun-type7.ahk` (AutoHotkey v2) only maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space (untested).
+
+**Locked-down corporate PCs without administrator rights:** as far as we know, neither the layout nor the left-hand keys can be made to work by software alone (a layout is a system-wide DLL; the left-hand keys need a kernel-level USB capture). `README_WINDOWS.md` lists what is possible for an administrator and what is not.
+Also not tested: AltGr layer, WDAC/AppLocker/Smart App Control behaviour on real corporate PCs, signing of the layout DLL.
 
 ## Wayland (future, not tested)
 The model `sun_type7_usb` matters because XKB rules use it to pick the native `sun_vndr/ru` layout; if a Wayland compositor ignores the model, `ru` becomes the plain Russian layout and legends no longer match. Re-check `Ё Ъ Э / ? \ |` after moving.
