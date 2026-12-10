@@ -76,6 +76,11 @@ sudo cp ~/Claude/sun7-keyd.conf /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 ```
 Emergency exit from keyd: press Backspace + Escape + Enter together. After editing the config: `sudo keyd reload`.
+
+### Possible solution for a plain US layout (left-hand keys only, no layout to install)
+The keyd config contains nothing about keyboard layouts: it matches only the USB ID `0430:00a2` and works at kernel level, below XKB. So someone with a Sun Type 7 and an ordinary US layout should, in principle, need **only the three commands above**: no `sunby`, no `sun_type7_usb` model, no `fix-sun-ru-io.sh`, no edits to `rules/*.xml`.
+
+**Status: untested.** It was only tried on a machine with the `sun_type7_usb` model and the `us,ru,sunby` layouts. Not verified: whether applications handle Copy/Paste/Cut by themselves with the stock `pc105` model; whether the model is needed for other special keys (Compose, Meta, etc.); behaviour under Wayland.
 Note: in a terminal, Undo sends Ctrl+Z and suspends the foreground program.
 The top-right block (mute, volume down/up, moon) works without any extra configuration.
 
