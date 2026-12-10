@@ -12,6 +12,8 @@
 - Keep the standard "English (US)" layout.
 - Keys: the diamond keys = Win, Alt Graph = right Alt, Compose / "Lat/Рус" = Menu (Application).
 
+Prebuilt packages (unsigned): [https://github.com/rtazet/sun-type7-keyboard-linux/releases/tag/windows-layouts-v0.1](https://github.com/rtazet/sun-type7-keyboard-linux/releases/tag/windows-layouts-v0.1) - archives `sunt7ru-windows-layout.zip`, `sunt7by-windows-layout.zip` and `SHA256SUMS`.
+
 ## Files (`windows/`)
 - `SunT7RU.klc` - layout source "Russian (Sun Type 7)" for MSKLC (UTF-16 with BOM, as MSKLC requires).
 - `SunT7BY.klc` - layout source "Belarusian (Sun Type 7)": same as the Russian one, but `ў/Ў` instead of `щ/Щ`, `і/І` instead of `и/И`, the `Ъ` key is empty.

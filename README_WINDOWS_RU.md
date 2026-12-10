@@ -13,6 +13,8 @@
 - Английскую раскладку менять не нужно, подойдёт стандартная «Английская (США)».
 - Клавиши ◆ = Win, Alt Graph = правый Alt, Compose/Lat/Рус = Menu (Application).
 
+Готовые пакеты (без цифровой подписи): [https://github.com/rtazet/sun-type7-keyboard-linux/releases/tag/windows-layouts-v0.1](https://github.com/rtazet/sun-type7-keyboard-linux/releases/tag/windows-layouts-v0.1) — архивы `sunt7ru-windows-layout.zip`, `sunt7by-windows-layout.zip` и `SHA256SUMS`.
+
 ## Файлы (`windows/`)
 - `SunT7RU.klc` — исходник раскладки «Russian (Sun Type 7)» для MSKLC (UTF-16 с BOM, как требует MSKLC).
 - `SunT7BY.klc` — исходник «Belarusian (Sun Type 7)»: как русская, но `ў/Ў` вместо `щ/Щ`, `і/І` вместо `и/И`, клавиша `Ъ` пустая.

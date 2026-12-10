@@ -99,6 +99,8 @@ Undo of the system changes: `sudo localectl set-x11-keymap us,ru pc105 "" grp:al
 Windows sees a generic HID keyboard; there is no "Sun model", so a custom layout is needed.
 `windows/SunT7RU.klc` and `windows/SunT7BY.klc` are sources for Microsoft Keyboard Layout Creator (generated from the XKB Sun layouts by `make_klc.py`, with Cyrillic `ё`; the Belarusian one has `ў`, `і` and an empty `Ъ` key). MSKLC (old, needs .NET 3.5) is used only on one machine to build the package; the resulting `setup.exe` / `.msi` is installed by an administrator, and MSKLC is not needed there. Then add "Russian (Sun Type 7)" or "Belarusian (Sun Type 7)" under Settings → Time & language.
 
+Prebuilt (unsigned, admin rights needed to install): [Releases → windows-layouts-v0.1](https://github.com/rtazet/sun-type7-keyboard-linux/releases/tag/windows-layouts-v0.1), with `SHA256SUMS`.
+
 Tested in a Windows 11 VM (VirtualBox): both layouts install and type correctly (`ё`, `ъ э ж х`, `/ ? \ |`, `ў`, `і`), `Ctrl+C/V/Z` work.
 
 **Not implemented on Windows yet: the Sun left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut). A layout cannot turn a key into a shortcut; the codes these keys send on Windows are not checked yet. `windows/sun-type7.ahk` (AutoHotkey v2) has commented templates and maps the Compose/Lat/Рус key (`AppsKey`) to Win+Space (untested).
