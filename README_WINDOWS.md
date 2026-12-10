@@ -34,7 +34,7 @@ Prebuilt packages (unsigned): [https://github.com/rtazet/sun-type7-keyboard-linu
 
 ## Files (`windows/`)
 - `SunT7RU.klc` - layout source "Russian (Sun Type 7)" for MSKLC (UTF-16 with BOM, as MSKLC requires).
-- `SunT7BY.klc` - layout source "Belarusian (Sun Type 7)": same as the Russian one, but `ў/Ў` instead of `щ/Щ`, `і/І` instead of `и/И`, the `Ъ` key is empty.
+- `SunT7BY.klc` - layout source "Belarusian (Sun Type 7)": same as the Russian one, but `ў/Ў` instead of `щ/Щ`, `і/І` instead of `и/И`, the `Ъ` key is empty. This is not an original Sun layout: to the author's knowledge, Sun never made a Belarusian keyboard; it is a community adaptation of the Sun Russian layout.
 - `make_klc.py` - generates both `.klc` files from the XKB layouts on Linux (`python3 -I make_klc.py ru` / `python3 -I make_klc.py by`).
 - `sun-type7.ahk` - AutoHotkey v2: Compose -> language switch; templates for the Sun left-hand keys (untested).
 

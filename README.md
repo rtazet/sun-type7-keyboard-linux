@@ -56,6 +56,8 @@ Same key positions as the Russian Sun layout, three substitutions (same as the s
 
 `Ё` stays on the key right of `Ю`. The layout name appears as "Belarusian (Sun Type 6/7)" (`sunby`).
 
+**This is not an original Sun layout.** To the author's knowledge, Sun never made a Belarusian keyboard; this is a community adaptation of the Sun Russian layout, made so that the key positions on the physical keyboard stay the same.
+
 ## Left-hand keys
 `Copy`, `Paste`, `Cut` produce `XF86Copy`/`XF86Paste`/`XF86Cut` and work in applications as they are (tested in GTK text fields and in an Electron app). The rest are mapped with **keyd** (kernel-level, also works on Wayland), only for the device `0430:00a2`:
 
