@@ -2,8 +2,8 @@
 # Installs the Belarusian layout for Sun Type 6/7 (/usr/share/X11/xkb/symbols/sunby)
 # and enables the layouts us,ru,sunby system-wide.
 # Run a copy on a local disk (root cannot read FUSE mounts such as rclone):
-#   sudo bash ~/Claude/install-sunby.sh [compose|altshift|caps]
-#   sudo bash ~/Claude/install-sunby.sh remove      - uninstall and go back to us,ru
+#   sudo bash ~/sun-type7/install-sunby.sh [compose|altshift|caps]
+#   sudo bash ~/sun-type7/install-sunby.sh remove      - uninstall and go back to us,ru
 set -euo pipefail
 F=/usr/share/X11/xkb/symbols/sunby
 [ "$(id -u)" -eq 0 ] || { echo "Root required: sudo bash $0 ${1:-}"; exit 1; }

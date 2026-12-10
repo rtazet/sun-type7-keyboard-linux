@@ -77,7 +77,7 @@ sudo localectl set-x11-keymap us,ru pc105 "" grp:alt_shift_toggle
 Рабочее решение — **keyd** (уровень ядра, годится и для Wayland): конфиг `sun7-keyd.conf`, только для устройства `0430:00a2`.
 ```bash
 sudo pacman -S keyd
-sudo cp sun7-keyd.conf /etc/keyd/default.conf     # копию с обычного диска (~/Claude), root не читает rclone-папку
+sudo cp sun7-keyd.conf /etc/keyd/default.conf     # копию с обычного диска (~/sun-type7), root не читает rclone-папку
 sudo systemctl enable --now keyd
 ```
 Соответствия: Undo=Ctrl+Z, Again=Ctrl+Shift+Z, Find=Ctrl+F, Open=Ctrl+O, Stop=Esc, Help=F1, Props=Alt+Enter, Front=Ctrl+Alt+Вниз (Cinnamon Scale: все окна, как Exposé в Mac).

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Registers the sunby layout in the XKB registry (base.xml, evdev.xml) so Cinnamon lists it in the switcher
 # instead of silently dropping it. Installs a pacman hook that repeats the registration after xkeyboard-config updates.
-# Run as root, from a copy on a local disk:  sudo bash ~/Claude/register-sunby.sh
-#                                            sudo bash ~/Claude/register-sunby.sh undo
+# Run as root, from a copy on a local disk:  sudo bash ~/sun-type7/register-sunby.sh
+#                                            sudo bash ~/sun-type7/register-sunby.sh undo
 set -euo pipefail
 R=/usr/share/X11/xkb/rules
 PY=/usr/local/bin/sunby-register.py

@@ -43,7 +43,7 @@ Cinnamon does not store the keyboard model itself; the model must come from the 
 | `README_RU.md`, `README_WINDOWS_RU.md` | Russian docs |
 | `windows/` | `SunT7RU.klc`, `SunT7BY.klc` (MSKLC sources), `make_klc.py` (generator from XKB), `sun-type7.ahk` |
 
-**Important:** `root` cannot read the rclone FUSE mount (`~/Rclone/...`). Copy any script you run with `sudo` to a local disk first (e.g. `~/Claude/`) and run it from there: `sudo bash ~/Claude/install-sunby.sh`.
+**Important:** `root` cannot read the rclone FUSE mount (`~/Rclone/...`). Copy any script you run with `sudo` to a local disk first (e.g. `~/sun-type7/`) and run it from there: `sudo bash ~/sun-type7/install-sunby.sh`.
 
 ## Belarusian layout (`sunby`)
 Same key positions as the Russian Sun layout, three substitutions (same as the standard XKB `by` layout, except the last):
@@ -72,7 +72,7 @@ Same key positions as the Russian Sun layout, three substitutions (same as the s
 
 ```bash
 sudo pacman -S keyd
-sudo cp ~/Claude/sun7-keyd.conf /etc/keyd/default.conf
+sudo cp ~/sun-type7/sun7-keyd.conf /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 ```
 Emergency exit from keyd: press Backspace + Escape + Enter together. After editing the config: `sudo keyd reload`.
@@ -86,12 +86,12 @@ The top-right block (mute, volume down/up, moon) works without any extra configu
 
 ## Install on a new Linux machine (Arch + X11)
 ```bash
-git clone https://github.com/rtazet/sun-type7-keyboard-linux ~/Claude/sun-type7   # local disk copy (root cannot read FUSE mounts)
-sudo bash ~/Claude/sun-type7/fix-sun-ru-io.sh
-sudo bash ~/Claude/sun-type7/install-sunby.sh
-sudo bash ~/Claude/sun-type7/register-sunby.sh
-sudo pacman -S keyd && sudo cp ~/Claude/sun-type7/sun7-keyd.conf /etc/keyd/default.conf && sudo systemctl enable --now keyd
-bash ~/Claude/sun-type7/sun-type7-keyboard.sh live
+git clone https://github.com/rtazet/sun-type7-keyboard-linux ~/sun-type7   # local disk copy (root cannot read FUSE mounts)
+sudo bash ~/sun-type7/fix-sun-ru-io.sh
+sudo bash ~/sun-type7/install-sunby.sh
+sudo bash ~/sun-type7/register-sunby.sh
+sudo pacman -S keyd && sudo cp ~/sun-type7/sun7-keyd.conf /etc/keyd/default.conf && sudo systemctl enable --now keyd
+bash ~/sun-type7/sun-type7-keyboard.sh live
 ```
 Log out and back in, then check `setxkbmap -query` (expect `model: sun_type7_usb`, `layout: us,ru,sunby`, `options: grp:menu_toggle`).
 Cinnamon's input sources must contain `('xkb','us'), ('xkb','ru'), ('xkb','sunby')`
