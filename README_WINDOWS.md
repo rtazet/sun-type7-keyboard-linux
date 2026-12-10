@@ -6,6 +6,11 @@
 - **Not tested:** AltGr (right Alt) layer, the Compose key as a language switch (`sun-type7.ahk`), real corporate machines (WDAC/AppLocker policies, signing of the layout DLL).
 - **There is no known solution that works without administrator rights.** Installing a keyboard layout needs admin rights, and so does the only known way to handle the left-hand keys. This document describes the approach where an admin installs a ready-made package.
 
+## Two independent parts
+The Windows support is split on purpose; install only what you need.
+1. **Layouts** - Russian `SunT7RU` and Belarusian `SunT7BY`, two separate packages. They change what the letter and symbol keys type. They know nothing about the left-hand keys.
+2. **Left-hand keys** (Help, Stop, Again, Props, Undo, Front, Copy, Open, Paste, Find, Cut) - a separate mechanism that does not depend on the layout. It must work the same with the US layout, with `SunT7RU` and with `SunT7BY`, because it reacts to the raw USB key codes, not to characters. (On Linux this is `keyd`.) On Windows it is not done yet; see below for the only known method.
+
 ## Corporate / locked-down machines (what is and is not possible)
 Short version: **on a machine where you have no administrator rights and cannot get anything installed, the Sun layout and the left-hand keys cannot be made to work with software alone** - as far as we know. This is not a formal proof; it is what we found and what the tools' authors say.
 
